@@ -1,0 +1,20 @@
+{
+  "name": "co-r-e",
+  "interface": {
+    "displayName": "CORe"
+  },
+  "plugins": [
+    {
+      "name": "irukadark",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}
