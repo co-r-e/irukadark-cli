@@ -62,13 +62,30 @@ Every command takes `--json` and `--org <org_id>`. Put other flags after the com
 
 ## Use with Claude Code and Codex
 
-Install the skills, which teach the agents how to use the CLI (`irukadark` for generations, `irukadark-desktop` for IrukaDark Desktop):
+Install the IrukaDark plugin. It adds the `irukadark` skill, which teaches the agents how to use the CLI and IrukaDark Desktop, and the MCP server. The plugin runs the `irukadark` you installed above, so install the CLI and sign in with `irukadark auth login` first.
+
+Claude Code:
+
+```sh
+claude plugin marketplace add co-r-e/irukadark-cli
+claude plugin install irukadark@co-r-e
+```
+
+Codex:
+
+```sh
+codex plugin marketplace add co-r-e/irukadark-cli
+```
+
+Then install IrukaDark from `/plugins` in Codex and start a new session.
+
+With the plugin, you do not need the commands below. Without it, install the skill:
 
 ```sh
 irukadark skills install
 ```
 
-Or add the skills from this repository:
+Or add the skill from this repository:
 
 ```sh
 npx skills add co-r-e/irukadark-cli
