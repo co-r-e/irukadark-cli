@@ -1,0 +1,15 @@
+{
+  "name": "co-r-e",
+  "description": "Claude Code plugins by CORe, Inc.: IrukaDark (the skill and the MCP server of the irukadark CLI).",
+  "owner": {
+    "name": "CORe, Inc.",
+    "url": "https://irukadark.com"
+  },
+  "plugins": [
+    {
+      "name": "irukadark",
+      "source": "./",
+      "description": "Generate images, videos, music and voice, and write screenplays and storyboards with your IrukaDark account. Needs the irukadark CLI."
+    }
+  ]
+}
