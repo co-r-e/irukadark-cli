@@ -1,16 +1,20 @@
 ---
 name: irukadark
-description: Generate images, videos, music and voice, and write screenplays, ad scripts and storyboards with IrukaDark using the user's account and credits. Use when the user asks to create or edit an image, a video clip, a music track or a voice-over, to write or change a screenplay or storyboard in IrukaDark, or mentions IrukaDark.
+description: Generate images, videos, music and voice, write screenplays, ad scripts and storyboards, and build 3D scenes and edit Timeline video projects in IrukaDark Desktop, with the user's IrukaDark account and credits. Use when the user asks to create or edit an image, a video clip, a music track or a voice-over, to write or change a screenplay or storyboard, to make, edit or render a 3D scene (.irukadark3d), or to edit a Timeline project (cut clips, add subtitles or a mosaic) in IrukaDark, or mentions IrukaDark.
 ---
 
-# IrukaDark CLI
+# IrukaDark
 
 The `irukadark` command generates images, videos, music and voice with the user's IrukaDark account, and
 reads and changes the user's screenplays, ad scripts and storyboards. Generations use the user's credits.
-This skill was written for irukadark 0.2.0.
+For 3D scenes and Timeline video projects, IrukaDark Desktop on this computer does the work: see the last
+section. This skill was written for irukadark 0.3.0.
 
 ## Before you start
 
+- If `irukadark --version` is older than the version this skill was written for, run `irukadark update`
+  first: the skill may use commands or flags that version does not have. If it prints how to update instead
+  (installed with npm), run that command.
 - Check that you are signed in: `irukadark auth status`. If it ends with exit code 4, ask the user to run
   `irukadark auth login` (it opens a browser; you cannot do it for them).
 - `irukadark auth status` also shows the organization irukadark works in. `irukadark auth orgs` lists the
@@ -21,7 +25,7 @@ This skill was written for irukadark 0.2.0.
 
 ## Choose a model
 
-1. `irukadark models list` lists the models by family (`--kind image|video|music|voice` narrows it).
+1. `irukadark models list` lists the models by group (`--kind image|video|music|voice` narrows it).
 2. `irukadark models get <model_id>` shows what the model is good at, its parameters and allowed values,
    which files it accepts, and its rules. Read it before you generate with a model you have not used.
 3. Voice models: `irukadark voices list --model <model_id>` lists voices (`--search <words>` searches).
@@ -99,3 +103,29 @@ Failed outputs do not use credits.
 `irukadark directions add <name> --text "<style text>" [--sample image.png]` saves a direction the user can
 reuse as `~name`. `irukadark assets add <path> --name <name>` saves a file as an asset (`@name`).
 `assets update`, `assets delete`, `directions update` and `directions delete` change or remove them.
+
+## 3D scenes and Timeline (IrukaDark Desktop)
+
+IrukaDark Desktop on this computer builds 3D scenes (`.irukadark3d` files) and edits Timeline video projects.
+Its tools come through the `irukadark` MCP server (`irukadark mcp`); if the tools are not there, ask the user
+to add it (Claude Code: `claude mcp add --scope user irukadark -- irukadark mcp`). Without MCP, use the shell:
+
+- `irukadark desktop context` shows what the user has open in IrukaDark Desktop.
+- `irukadark --help` lists the command groups IrukaDark Desktop adds (3D scenes, Timeline projects);
+  `irukadark <group> --help` lists their commands and `irukadark <group> <command> --help` their flags.
+
+1. Start with what the user has open (`desktop_context`), so "this scene" or "the current frame" can be resolved.
+2. Read before you change: reading a scene or a project returns its revision. Pass it as `ifRevision` when you
+   apply ops. If the user changed it meanwhile, nothing is applied and you get what changed: read again.
+   Timeline projects live in IrukaDark Desktop, not in the working folder.
+3. The ops and their shape come from the ops reference tools (without op: the list; with op: their JSON Schema).
+   How to build scenes (coordinates, modeling, rigging, animation, rendering): the 3D guide tool.
+4. Look at the result by rendering it (it returns a small preview image).
+5. Every change is kept in the history first: the history tools list it and the revert tools go back.
+   Do not ask the user to press Undo for you.
+6. Long jobs (videos, exports) return a job ID: follow it with `job_status`. The shell commands wait for the
+   job instead and print its result. With `--json`, the result is in `data`, the job in `meta.job`, and
+   a failure's code in `error.code` (for example `NOT_SIGNED_IN`, `REVISION_CONFLICT`).
+
+Files you read and write must be inside the working folder. Run from a project folder: IrukaDark Desktop refuses
+the home folder and the top of a disk as the working folder (`FOLDER_TOO_BROAD`), and nothing is read or changed.
