@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "irukadark": { "command": "irukadark", "args": ["mcp"] }
+  }
+}
