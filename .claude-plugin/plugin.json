@@ -1,0 +1,8 @@
+{
+  "name": "irukadark",
+  "description": "Generate images, videos, music and voice, and write screenplays and storyboards with your IrukaDark account. Needs the irukadark CLI.",
+  "author": { "name": "CORe, Inc.", "url": "https://irukadark.com" },
+  "homepage": "https://irukadark.com",
+  "repository": "https://github.com/co-r-e/irukadark-cli",
+  "keywords": ["irukadark", "image", "video", "music", "voice", "screenplay", "storyboard"]
+}
