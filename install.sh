@@ -10,7 +10,6 @@ set -eu
 
 REPOSITORY="co-r-e/irukadark-cli"
 INSTALL_DIR="${IRUKADARK_INSTALL_DIR:-$HOME/.local/bin}"
-# irukadark keeps its settings in ~/.irukadark (the same folder as IrukaDark Desktop)
 CONFIG_DIR="$HOME/.irukadark"
 
 fail() {
@@ -66,7 +65,6 @@ mkdir -p "$INSTALL_DIR"
 chmod 755 "$tmp/$name"
 mv "$tmp/$name" "$INSTALL_DIR/irukadark"
 
-# irukadark update replaces only a copy it knows was installed by this script
 mkdir -p "$CONFIG_DIR"
 chmod 700 "$CONFIG_DIR"
 printf '{"method":"script","path":"%s"}\n' "$INSTALL_DIR/irukadark" > "$CONFIG_DIR/install.json"
