@@ -8,7 +8,7 @@ description: Generate images, videos, music and voice, write screenplays, ad scr
 The `irukadark` command generates images, videos, music and voice with the user's IrukaDark account, and
 reads and changes the user's screenplays, ad scripts and storyboards. Generations use the user's credits.
 For 3D scenes and Timeline video projects, IrukaDark Desktop on this computer does the work: see the last
-section. This skill was written for irukadark 0.3.0.
+section. This skill was written for irukadark 0.3.1.
 
 ## Before you start
 
@@ -119,13 +119,18 @@ to add it (Claude Code: `claude mcp add --scope user irukadark -- irukadark mcp`
    apply ops. If the user changed it meanwhile, nothing is applied and you get what changed: read again.
    Timeline projects live in IrukaDark Desktop, not in the working folder.
 3. The ops and their shape come from the ops reference tools (without op: the list; with op: their JSON Schema).
-   How to build scenes (coordinates, modeling, rigging, animation, rendering): the 3D guide tool.
+   How to build scenes (coordinates, modeling, rigging, animation, rendering, model files, shape keys, sculpting,
+   painting, the human template, hair, nodes and materials, retopology, auto-rig, physics): the 3D guide tool.
 4. Look at the result by rendering it (it returns a small preview image).
 5. Every change is kept in the history first: the history tools list it and the revert tools go back.
    Do not ask the user to press Undo for you.
-6. Long jobs (videos, exports) return a job ID: follow it with `job_status`. The shell commands wait for the
-   job instead and print its result. With `--json`, the result is in `data`, the job in `meta.job`, and
-   a failure's code in `error.code` (for example `NOT_SIGNED_IN`, `REVISION_CONFLICT`).
+6. Long jobs (videos, Timeline exports, sculpting, painting, baking, remeshing) return a job ID: follow it with
+   `job_status`. The shell commands wait for the job instead and print its result. Jobs keep running in IrukaDark
+   Desktop when the conversation or command that started them ends: `job_status` without a job ID (or
+   `irukadark desktop job-status`) lists the running and recent jobs, and `job_cancel` (`irukadark desktop
+   job-cancel <job_id>`) stops one. With `--json`, the result is in `data`, the job in `meta.job`, and
+   a failure's code in `error.code` (for example `NOT_SIGNED_IN`, `REVISION_CONFLICT`, `INVALID_ARGUMENTS`,
+   `DESKTOP_NOT_RUNNING`).
 
 Files you read and write must be inside the working folder. Run from a project folder: IrukaDark Desktop refuses
 the home folder and the top of a disk as the working folder (`FOLDER_TOO_BROAD`), and nothing is read or changed.
