@@ -1,14 +1,13 @@
 ---
 name: irukadark
-description: Generate images, videos, music and voice, write screenplays, ad scripts and storyboards, and build 3D scenes and edit Timeline video projects in IrukaDark Desktop, with the user's IrukaDark account and credits. Use when the user asks to create or edit an image, a video clip, a music track or a voice-over, to write or change a screenplay or storyboard, to make, edit or render a 3D scene (.irukadark3d), or to edit a Timeline project (cut clips, add subtitles or a mosaic) in IrukaDark, or mentions IrukaDark.
+description: Generate images, videos, music and voice, and read and change the user's IrukaDark documents (canvases, screenplays, ad scripts with their storyboards, Timeline video projects and 3D scenes), with the user's IrukaDark account and credits. Use when the user asks to create or edit an image, a video clip, a music track or a voice-over, to write or change a screenplay or storyboard, to change a canvas, a Timeline project or a 3D scene in IrukaDark, or mentions IrukaDark.
 ---
 
 # IrukaDark
 
 The `irukadark` command generates images, videos, music and voice with the user's IrukaDark account, and
-reads and changes the user's screenplays, ad scripts and storyboards. Generations use the user's credits.
-For 3D scenes and Timeline video projects, IrukaDark Desktop on this computer does the work: see the last
-section. This skill was written for irukadark 0.3.1.
+reads and changes the user's documents: canvases, screenplays, ad scripts with their storyboards, Timeline
+video projects and 3D scenes. Generations use the user's credits. This skill was written for irukadark 0.4.0.
 
 ## Before you start
 
@@ -53,7 +52,7 @@ irukadark generate <model_id> "<prompt>" [parameters] [files] [--count N] [--wai
   (`irukadark assets list`, `--official` for the official ones).
 - `~name` in the prompt adds a direction (a saved style text): `irukadark directions list`. `--direction <id>` also adds one.
 - Voice: `--voice <voice_id>` and `--style "<how to read it>"`.
-- Storyboard: `--storyboard-shot <screenplay_id>:<shot_id>` (image models) adds the images as takes of that shot.
+- Storyboard: `--storyboard-shot <document_id>:<shot_id>` (image models) adds the images as takes of that shot.
 - If the CLI stops before sending (for example `--resolution must be 480p or 720p when reference images are attached`),
   fix the arguments as the message says. Nothing was charged.
 
@@ -73,29 +72,53 @@ on the server: run `irukadark runs wait <run_id> --out-dir <dir>` to wait again 
   `irukadark runs wait <run_id> --out-dir <dir>` as a separate command. If it ends with exit code 5 (still
   running), run the same command again.
 
-## Screenplays and storyboards
+## Documents
 
-- `irukadark screenplays list`, `screenplays new <name>` (`--kind ad_script` for an ad script) and
-  `screenplays import <file>` (.fountain, .fdx, .txt).
-- Read: `irukadark screenplays get <id>` shows the acts, the scenes (with their `sceneId`), the cuts of an ad
-  script and the `revision`. `--scene-id <id>` shows the text of one scene.
-- Change: `irukadark screenplays apply <id> --if-revision <revision> --ops '<json>'`. `irukadark screenplays ops`
-  lists the ops; `screenplays ops <op>` shows the JSON Schema of one. Give the revision you read: if the user
-  changed the screenplay meanwhile, nothing is applied and the command fails with `REVISION_CONFLICT`. Read it
-  again and apply your change to the new revision. Do not overwrite the user's changes.
-- Every apply keeps a `before_apply` draft first. `irukadark screenplays history <id>` lists the drafts and
-  `irukadark screenplays revert <id> --point <draft_id> --if-revision <revision>` goes back.
-- Export: `irukadark screenplays export <id> --format fountain|fdx|txt|csv --output <file>`.
-- Storyboards: `irukadark storyboard get <id> --json` returns the rows with their revisions and a
-  `schemaVersion`; `irukadark storyboard schema` describes the rows. Send changed rows with
-  `irukadark storyboard apply <id> --changes '<json>'` (with the `schemaVersion` and the revisions you read).
-- `screenplays delete` moves a screenplay to the trash for 30 days; `screenplays restore <id>` brings it back.
+A document is a canvas, a screenplay, an ad script (with its storyboard), a Timeline video project, a 3D
+scene or an image edit. The kinds are `canvas`, `screenplay`, `ad_script`, `timeline`, `3d` and `image_edit`.
+Documents are kept in the user's IrukaDark account: the user sees your changes in IrukaDark as you make them.
+An image edit is started by the user in IrukaDark: you can read it, rename it, choose its version and change its layers.
+
+- Find: `irukadark documents list --kind <kind>`. Create: `irukadark documents new <kind> --name "<name>"`.
+- Read before you change: `irukadark documents get <id> --json` returns the content and the `revision`.
+  A screenplay or an ad script returns its structure (acts, scenes, cuts, storyboard); `--scene-id <id>` returns
+  the text of one scene. A Timeline project can be narrowed with `--track-id`, `--compound-id`, `--from`
+  and `--to` (seconds). A 3D scene can be narrowed with `--parent-id`, `--object-type` and
+  `--object-name`; `--measure <a> --measure <b>` adds the distance between two objects. 3D lengths are in
+  meters, angles in radians, Z is up and the floor is Z=0.
+- Learn the actions of the kind: `irukadark documents actions <kind>` lists them, and
+  `documents actions <kind> --name <action>` shows the JSON Schema of one. Some Timeline and 3D actions take a
+  list of low-level ops: `irukadark documents ops timeline|3d` lists them (`--name <op>` for one).
+- Change: `irukadark documents apply <id> --actions '<json>'` (a JSON array of 1 to 200 actions; `@file` reads
+  a file and `-` reads standard input). The actions are applied in order, all or none. The result has the new
+  `revision`, the IDs of what was created, and a `changeId`.
+- When it fails, nothing was saved. `REJECTED` names the action that was refused and why: fix it and send all
+  the actions again. `CONFLICT` means the document changed while the actions ran: read it again, then apply
+  your change to what is there now. Do not overwrite the user's changes.
+- Take a change back: `irukadark documents undo <id> <change_id>`. It returns the change that redoes it.
+  Do not ask the user to press Undo for you.
+- Versions: `irukadark documents versions <id>` lists the kept versions, and `documents versions <id> <version_id>`
+  reads one, with the same flags as `documents get`. `documents save-version <id> "<name>" --revision <revision>`
+  keeps the revision you read under a name, `documents rename-version <id> <version_id> "<name>"` renames one, and
+  `documents delete-version <id> <version_id>` deletes one for good.
+  Going back to a version is done by the user in IrukaDark.
+- Files: `irukadark documents files <id>` lists the files of a document, and
+  `documents add-file <id> <path|file_id|asset_id>` adds one (a local file is uploaded first). Actions refer to
+  a file by the ID this returns.
+- Storyboard takes: `irukadark documents takes <id>` lists the generated images of the shots. With
+  `documents apply`, the action `take.select` chooses the one a shot shows and `take.remove` removes one
+  (both take a `takeId`).
+- `documents delete <id>` moves a document to the trash, where it stays for 30 days.
+  `documents list --kind <kind> --trashed` lists the trash; `documents restore <id>` brings one back.
+
+The CLI does not import or export screenplay files (.fountain, .fdx), does not import 3D model files and does
+not render. Ask the user to do these in IrukaDark.
 
 ## Exit codes
 
 0 success · 1 failure · 2 canceled · 3 not enough credits · 4 sign-in required · 5 still running after the wait.
 On 3, tell the user to add credits. On 4, ask the user to run `irukadark auth login`.
-With `--json`, `error.code` tells failures apart (`REVISION_CONFLICT`, `MAX_CREDITS_EXCEEDED`, ...).
+With `--json`, `error.code` tells failures apart (`REJECTED`, `CONFLICT`, `MAX_CREDITS_EXCEEDED`, ...).
 Failed outputs do not use credits.
 
 ## Save a style for later
@@ -104,33 +127,6 @@ Failed outputs do not use credits.
 reuse as `~name`. `irukadark assets add <path> --name <name>` saves a file as an asset (`@name`).
 `assets update`, `assets delete`, `directions update` and `directions delete` change or remove them.
 
-## 3D scenes and Timeline (IrukaDark Desktop)
+## Without a shell
 
-IrukaDark Desktop on this computer builds 3D scenes (`.irukadark3d` files) and edits Timeline video projects.
-Its tools come through the `irukadark` MCP server (`irukadark mcp`); if the tools are not there, ask the user
-to add it (Claude Code: `claude mcp add --scope user irukadark -- irukadark mcp`). Without MCP, use the shell:
-
-- `irukadark desktop context` shows what the user has open in IrukaDark Desktop.
-- `irukadark --help` lists the command groups IrukaDark Desktop adds (3D scenes, Timeline projects);
-  `irukadark <group> --help` lists their commands and `irukadark <group> <command> --help` their flags.
-
-1. Start with what the user has open (`desktop_context`), so "this scene" or "the current frame" can be resolved.
-2. Read before you change: reading a scene or a project returns its revision. Pass it as `ifRevision` when you
-   apply ops. If the user changed it meanwhile, nothing is applied and you get what changed: read again.
-   Timeline projects live in IrukaDark Desktop, not in the working folder.
-3. The ops and their shape come from the ops reference tools (without op: the list; with op: their JSON Schema).
-   How to build scenes (coordinates, modeling, rigging, animation, rendering, model files, shape keys, sculpting,
-   painting, the human template, hair, nodes and materials, retopology, auto-rig, physics): the 3D guide tool.
-4. Look at the result by rendering it (it returns a small preview image).
-5. Every change is kept in the history first: the history tools list it and the revert tools go back.
-   Do not ask the user to press Undo for you.
-6. Long jobs (videos, Timeline exports, sculpting, painting, baking, remeshing) return a job ID: follow it with
-   `job_status`. The shell commands wait for the job instead and print its result. Jobs keep running in IrukaDark
-   Desktop when the conversation or command that started them ends: `job_status` without a job ID (or
-   `irukadark desktop job-status`) lists the running and recent jobs, and `job_cancel` (`irukadark desktop
-   job-cancel <job_id>`) stops one. With `--json`, the result is in `data`, the job in `meta.job`, and
-   a failure's code in `error.code` (for example `NOT_SIGNED_IN`, `REVISION_CONFLICT`, `INVALID_ARGUMENTS`,
-   `DESKTOP_NOT_RUNNING`).
-
-Files you read and write must be inside the working folder. Run from a project folder: IrukaDark Desktop refuses
-the home folder and the top of a disk as the working folder (`FOLDER_TOO_BROAD`), and nothing is read or changed.
+Agents that cannot run commands can use the same account through the remote MCP server: https://mcp.irukadark.com/mcp
