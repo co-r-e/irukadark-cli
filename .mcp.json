@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "irukadark": { "command": "irukadark", "args": ["mcp"] }
+    "irukadark": { "type": "http", "url": "https://mcp.irukadark.com/mcp" }
   }
 }
