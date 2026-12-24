@@ -1,6 +1,6 @@
 {
   "name": "co-r-e",
-  "description": "Claude Code plugins by CORe, Inc.: IrukaDark (the skill and the MCP server of the irukadark CLI).",
+  "description": "Claude Code plugins by CORe, Inc.: IrukaDark (the skill of the irukadark CLI and the IrukaDark MCP server).",
   "owner": {
     "name": "CORe, Inc.",
     "url": "https://irukadark.com"
