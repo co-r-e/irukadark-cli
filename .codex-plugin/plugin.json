@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "IrukaDark",
     "shortDescription": "Create media with IrukaDark",
-    "longDescription": "Generate images, videos, music and voice, and write screenplays, ad scripts and storyboards with your IrukaDark account and credits. With IrukaDark Desktop on the same computer, it also works with 3D scenes and the Timeline. The plugin runs the irukadark CLI: install it and sign in with irukadark auth login first.",
+    "longDescription": "Generate images, videos, music and voice, and read and change your canvases, screenplays, ad scripts, storyboards, Timeline projects and 3D scenes with your IrukaDark account and credits. The skill runs the irukadark CLI: install it and sign in with irukadark auth login first.",
     "developerName": "CORe, Inc.",
     "category": "Creativity",
     "capabilities": [
@@ -33,5 +33,5 @@
     "composerIcon": "./assets/icon.svg",
     "logo": "./assets/icon.svg"
   },
-  "version": "0.3.1"
+  "version": "0.4.0"
 }
