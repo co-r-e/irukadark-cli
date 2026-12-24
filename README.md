@@ -1,6 +1,6 @@
 # IrukaDark CLI
 
-Generate images, videos, music and voice, and write screenplays, ad scripts and storyboards with your [IrukaDark](https://irukadark.com) account, from your terminal or from coding agents such as Claude Code and Codex. Generations use your IrukaDark credits.
+Generate images, videos, music and voice, and read and change your documents (canvases, screenplays, ad scripts with their storyboards, Timeline projects and 3D scenes) with your [IrukaDark](https://irukadark.com) account, from your terminal or from coding agents such as Claude Code and Codex. Generations use your IrukaDark credits.
 
 > **Preview.** The IrukaDark CLI is in preview. Commands, options and output may change before 1.0.
 
@@ -20,7 +20,7 @@ Windows 11 (PowerShell or Windows Terminal, no administrator rights needed):
 irm https://raw.githubusercontent.com/co-r-e/irukadark-cli/main/install.ps1 | iex
 ```
 
-The script puts `irukadark.exe` in `%LOCALAPPDATA%\Programs\irukadark-cli` and adds that folder to your user `PATH`, so apps you start afterwards (Claude Code, Codex, VS Code) find it. Inside WSL, the Linux version works for image, video, music and voice; use the Windows `irukadark.exe` for the IrukaDark Desktop tools (3D and Timeline).
+The script puts `irukadark.exe` in `%LOCALAPPDATA%\Programs\irukadark-cli` and adds that folder to your user `PATH`, so apps you start afterwards (Claude Code, Codex, VS Code) find it.
 
 Or install it with npm (Node.js 18 or later):
 
@@ -44,25 +44,26 @@ Attach files with `--start-image`, `--end-image`, `--image`, `--video` and `--au
 
 `--wait` waits up to 10 minutes and saves the files in the current folder (or `--out-dir <dir>`). Existing files are never overwritten. If it takes longer, the run continues on the server: `irukadark runs wait <run_id>`. `--max-credits <n>` (or the `IRUKADARK_MAX_CREDITS` environment variable) refuses to start a generation that would use more credits.
 
-Screenplays, ad scripts and storyboards:
+Documents (canvases, screenplays, ad scripts with their storyboards, Timeline projects and 3D scenes):
 
 ```sh
-irukadark screenplays import draft.fountain       # .fountain, .fdx or .txt
-irukadark screenplays get <id>                    # acts, scenes and the revision
-irukadark screenplays apply <id> --if-revision <n> --ops '<json>'   # see irukadark screenplays ops
-irukadark screenplays export <id> --format fdx --output draft.fdx
-irukadark storyboard get <id> --json
+irukadark documents list --kind screenplay        # canvas, screenplay, ad_script, timeline, 3d or image_edit
+irukadark documents new screenplay --name "Pilot"
+irukadark documents get <id>                      # the content and the revision
+irukadark documents actions screenplay            # the actions of a kind (--name <action> for the JSON Schema)
+irukadark documents apply <id> --actions '<json>' # change it with actions, all or none
+irukadark documents undo <id> <change_id>         # take a change back
+irukadark documents versions <id>                 # list the kept versions
+irukadark documents list --kind canvas --trashed  # list the trash
 ```
 
-Changes are checked against the revision you read, and the state before each change is kept as a draft (`irukadark screenplays history <id>`, `irukadark screenplays revert <id> --point <draft_id> --if-revision <n>`).
-
-With IrukaDark Desktop on the same computer, `irukadark --help` also lists the 3D and Timeline commands it adds (`irukadark 3d …`, `irukadark timeline …`).
+`documents apply` saves nothing when it fails: `REJECTED` names the action that was refused, and `CONFLICT` means the document changed while the actions ran (read it again, then try again). `irukadark documents --help` lists the other commands (versions, files, storyboard takes, trash).
 
 Every command takes `--json` and `--org <org_id>`. Put other flags after the command name. `irukadark <command> --help` shows the flags of a command.
 
 ## Use with Claude Code and Codex
 
-Install the IrukaDark plugin. It adds the `irukadark` skill, which teaches the agents how to use the CLI and IrukaDark Desktop, and the MCP server. The plugin runs the `irukadark` you installed above, so install the CLI and sign in with `irukadark auth login` first.
+Install the IrukaDark plugin. It adds the `irukadark` skill, which teaches the agents how to use the CLI, and connects the IrukaDark MCP server. The skill runs the `irukadark` you installed above, so install the CLI and sign in with `irukadark auth login` first.
 
 Claude Code:
 
@@ -91,38 +92,13 @@ Or add the skill from this repository:
 npx skills add co-r-e/irukadark-cli
 ```
 
-You can also connect the MCP server:
+Agents that cannot run commands can use the same account through the IrukaDark MCP server at `https://mcp.irukadark.com/mcp`. Add it to your MCP host as a remote (HTTP) server and sign in when the host asks:
 
 ```sh
-claude mcp add --scope user irukadark -- irukadark mcp
-codex mcp add irukadark -- irukadark mcp
+claude mcp add --transport http irukadark https://mcp.irukadark.com/mcp
 ```
 
-The MCP server uses the organization chosen with `irukadark auth switch` when it starts. Set `IRUKADARK_ORG` in its environment to use another one, and `IRUKADARK_MAX_CREDITS` to limit what one generation may use.
-
-In other MCP hosts, register the installed command:
-
-```json
-{
-  "mcpServers": {
-    "irukadark": { "command": "irukadark", "args": ["mcp"] }
-  }
-}
-```
-
-If the host cannot find `irukadark`, use the full path that `which irukadark` (`where irukadark` on Windows) shows.
-
-You can also run it with `npx` without installing the CLI (sign in once first with `npx -y irukadark@latest auth login`). Keep `@latest`: without it, npx runs an `irukadark` found in the folder the agent works in before the one on npm.
-
-```json
-{
-  "mcpServers": {
-    "irukadark": { "command": "npx", "args": ["-y", "irukadark@latest", "mcp"] }
-  }
-}
-```
-
-The MCP server reads and saves files only inside the folder the agent works in. Open the agent in a project folder: your home folder and the top of a disk cannot be that folder.
+The MCP server works with your IrukaDark account only: it cannot read or write files on your computer. `irukadark mcp`, the local server of earlier versions, was removed.
 
 ## Update
 
@@ -131,8 +107,6 @@ irukadark update
 ```
 
 If you installed it with npm, run `npm install -g irukadark@latest` instead. irukadark checks for a new version once a day and tells you when one is available. It never updates itself in the background.
-
-On Windows, `irukadark update` and `npm install -g irukadark@latest` also work while an agent is running `irukadark mcp`. npm may warn that it failed to remove some directories: the old files are still in use, and npm removes them the next time it installs irukadark. Restart the agent to use the new version.
 
 ## Exit codes
 
@@ -145,13 +119,13 @@ On Windows, `irukadark update` and `npm install -g irukadark@latest` also work w
 | 4    | Sign-in required (`irukadark auth login`)       |
 | 5    | Still running after `--wait`; the run continues |
 
-With `--json`, `error.code` tells failures with exit code 1 apart, for example `REVISION_CONFLICT` (the screenplay or storyboard changed since you read it), `MAX_CREDITS_EXCEEDED` or `NOT_ORGANIZATION_MEMBER`.
+With `--json`, `error.code` tells failures with exit code 1 apart, for example `REJECTED` and `CONFLICT` (a change to a document was not saved), `MAX_CREDITS_EXCEEDED` or `NOT_ORGANIZATION_MEMBER`.
 
 ## Sign-in, organizations and tokens
 
 `irukadark auth login` opens your browser. Approve the request there and the browser returns to irukadark. On a machine without a browser, run `irukadark auth login --device`, open the page it shows on any device, and enter the code.
 
-The sign-in can create, change and delete your media, assets, directions, screenplays and storyboards and use your credits. It cannot change your plan, billing, sign-in or security settings. It is kept in the system keychain (Windows Credential Manager on Windows; on macOS and Linux, in a file under `~/.irukadark/` when no keychain is available) and renews itself while you use it. `irukadark auth logout` signs out and removes it. You can also sign it out from Sign-in & security on irukadark.com.
+The sign-in can create, change and delete your media, assets, directions and documents and use your credits. It cannot change your plan, billing, sign-in or security settings. It is kept in the system keychain (Windows Credential Manager on Windows; on macOS and Linux, in a file under `~/.irukadark/` when no keychain is available) and renews itself while you use it. `irukadark auth logout` signs out and removes it. You can also sign it out from Sign-in & security on irukadark.com.
 
 `irukadark auth status` shows who is signed in and the organization irukadark uses. `irukadark auth orgs` lists your organizations and `irukadark auth switch <org_id>` changes the one irukadark uses. `--org <org_id>` or `IRUKADARK_ORG` uses another one for a command.
 
